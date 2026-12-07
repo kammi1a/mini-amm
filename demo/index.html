@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MiniAMM</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f4f7fa; color: #17283a; font: 16px system-ui, sans-serif; }
+    main { max-width: 720px; margin: 48px auto; padding: 0 20px; }
+    h1 { font-size: 42px; margin: 0 0 8px; }
+    section { background: #fff; border: 1px solid #dce4ec; border-radius: 16px; padding: 22px; margin-top: 16px; }
+    h2 { margin: 0 0 12px; font-size: 18px; }
+    p { margin: 8px 0; }
+    button { background: #15566a; color: #fff; border: 0; border-radius: 8px; padding: 10px 14px; font: inherit; cursor: pointer; }
+    button:disabled { opacity: .5; cursor: default; }
+    button { margin: 3px; }
+    #status { min-height: 3em; overflow-wrap: anywhere; }
+    #account { overflow-wrap: anywhere; }
+    [data-error="true"] { color: #a32525; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>MiniAMM</h1>
+  <p>Обмен тестовых токенов A и B · комиссия 0,3%</p>
+  <section>
+    <button id="connect">Подключить MetaMask</button>
+    <p id="account"></p>
+    <p id="status" role="status">Подключи тестовый аккаунт Hardhat.</p>
+  </section>
+  <section>
+    <h2>Баланс и резервы</h2>
+    <p id="wallet">В кошельке: —</p>
+    <p id="reserves">В пуле: —</p>
+  </section>
+  <section>
+    <h2>Операции</h2>
+    <button id="deposit" disabled>Внести 1 000 000 A и 4 000 000 B</button>
+    <button id="swap" disabled>Обменять 100 000 A</button>
+    <p>Для демонстрации суммы показаны в минимальных единицах токенов.</p>
+  </section>
+</main>
+<script src="../node_modules/ethers/dist/ethers.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
