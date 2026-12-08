@@ -1,6 +1,7 @@
 const connect = document.querySelector("#connect");
 const deposit = document.querySelector("#deposit");
 const swap = document.querySelector("#swap");
+const withdraw = document.querySelector("#withdraw");
 const status = document.querySelector("#status");
 
 const tokenAbi = [
@@ -13,6 +14,7 @@ const poolAbi = [
   "function reserveB() view returns (uint256)",
   "function balanceOf(address) view returns (uint256)",
   "function addLiquidity(uint256,uint256,uint256) returns (uint256,uint256,uint256)",
+  "function removeLiquidity(uint256,uint256,uint256) returns (uint256,uint256)",
   "function getAmountOut(uint256,uint256,uint256) pure returns (uint256)",
   "function swap(address,uint256,uint256,address) returns (uint256)",
 ];
@@ -35,11 +37,11 @@ async function refresh() {
   document.querySelector("#reserves").textContent =
     `В пуле: ${format(reserveA)} A · ${format(reserveB)} B`;
 
-  return reserveA > 0n && reserveB > 0n;
+  return { canSwap: reserveA > 0n && reserveB > 0n, canWithdraw: lp > 0n };
 }
 
 async function run(action) {
-  connect.disabled = deposit.disabled = swap.disabled = true;
+  connect.disabled = deposit.disabled = swap.disabled = withdraw.disabled = true;
   status.dataset.error = "false";
 
   try {
@@ -51,7 +53,9 @@ async function run(action) {
     connect.disabled = false;
     if (session) {
       try {
-        swap.disabled = !(await refresh());
+        const { canSwap, canWithdraw } = await refresh();
+        swap.disabled = !canSwap;
+        withdraw.disabled = !canWithdraw;
         deposit.disabled = false;
       } catch {
         status.dataset.error = "true";
@@ -125,6 +129,19 @@ swap.onclick = () => run(async () => {
 
   const received = (await tokenB.balanceOf(signer.address)) - balanceBefore;
   status.textContent = `Обмен завершён. Получено ${format(received)} B.`;
+});
+
+withdraw.onclick = () => run(async () => {
+  const { signer, pool } = session;
+  const shares = await pool.balanceOf(signer.address);
+  if (shares === 0n) throw new Error("У тебя пока нет LP-долей.");
+
+  const [amountA, amountB] = await pool.removeLiquidity.staticCall(shares, 0n, 0n);
+  status.textContent =
+    `Подтверди вывод ${format(amountA)} A и ${format(amountB)} B в MetaMask.`;
+  await (await pool.removeLiquidity(shares, amountA, amountB)).wait();
+  status.textContent =
+    `Ликвидность выведена. Получено ${format(amountA)} A и ${format(amountB)} B.`;
 });
 
 window.ethereum?.on("accountsChanged", () => location.reload());
